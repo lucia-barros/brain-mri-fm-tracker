@@ -129,7 +129,7 @@ footer.site p { margin: .3rem 0; }
   .bars { grid-template-columns: minmax(0, 8rem) minmax(0, 1fr) 2.4rem; }
   dl.fields { grid-template-columns: minmax(0, 1fr); }
   dl.fields dt { margin-top: .3rem; }
-  .crit { grid-template-columns: 2.4rem 3rem; } .crit .ev { grid-column: 1 / -1; margin-bottom: .2rem; }
+  .crit { grid-template-columns: 2.4rem minmax(0, 1fr); } .crit .ev { grid-column: 1 / -1; margin-bottom: .2rem; }
 }
 @media (prefers-reduced-motion: no-preference) { tbody tr.row { transition: background-color .12s; } }
 @media print { header.site { background: none; color: #000; } nav.site-nav, .controls, .chips, .btn { display: none; } }
@@ -139,3 +139,21 @@ footer.site p { margin: .3rem 0; }
 #fam-table td:nth-child(6) { min-width: 240px; }
 #ready-table td { min-width: 150px; max-width: 330px; }
 #ready-table td:first-child { min-width: 190px; }
+
+/* Details stay within the screen while the table scrolls sideways. */
+tr.detail > td > .detail { position: sticky; left: 0; max-width: calc(100vw - 6rem); }
+/* Small screens: each table row becomes a card. */
+@media (max-width: 760px) {
+  table.wide { min-width: 0; }
+  #fam-table thead, #ready-table thead { display: none; }
+  #fam-table tbody tr.row, #ready-table tbody tr.row { display: block; padding: .7rem .2rem; }
+  #fam-table tbody tr.row > td, #ready-table tbody tr.row > td { display: flow-root; padding: .2rem 0 .2rem 7.2rem; min-width: 0 !important; max-width: none !important; border: 0; }
+  #fam-table tbody tr.row > td::before, #ready-table tbody tr.row > td::before { content: attr(data-l); float: left; width: 6.8rem; margin-left: -7.2rem; color: var(--muted); font-size: .76rem; font-weight: 600; }
+  #fam-table tbody tr.row > td:nth-child(2), #ready-table tbody tr.row > td:first-child { padding-left: 0; }
+  #fam-table tbody tr.row > td:nth-child(2)::before, #ready-table tbody tr.row > td:first-child::before { display: none; }
+  #fam-table tbody tr.row > td.year { padding-left: 0; float: right; }
+  #fam-table tbody tr.row > td.year::before { display: none; }
+  tr.detail { display: block; }
+  tr.detail > td { display: block; padding: .8rem .6rem 1rem; }
+  tr.detail > td > .detail { position: static; max-width: none; }
+}

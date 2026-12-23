@@ -40,6 +40,7 @@
     let m = s.match(/arXiv[ :_]?(\d{4}\.\d{4,5})/i); if (m) return "https://arxiv.org/abs/" + m[1];
     m = s.match(/PMID[ :]?(\d+)/i); if (m) return "https://pubmed.ncbi.nlm.nih.gov/" + m[1] + "/";
     m = s.match(/PMC\d+/); if (m) return "https://pmc.ncbi.nlm.nih.gov/articles/" + m[0] + "/";
+    m = s.match(/OpenAlex:(W\d+)/i); if (m) return "https://openalex.org/" + m[1];
     return "";
   }
   const extLink = (href, text) => el("a", { href, target: "_blank", rel: "noopener noreferrer", text });
@@ -99,6 +100,12 @@
       }
       box.append(el("span", { text: g.label }), el("div", null, bar), el("span", { class: "n", text: g.items.length }));
     }
+  }
+
+  // Label each cell with its column header, for the stacked layout on small screens.
+  function labelCells(table) {
+    const heads = [...table.querySelectorAll("thead th")].map(th => th.childNodes[0] ? th.childNodes[0].textContent.trim() : "");
+    for (const tr of table.querySelectorAll("tbody tr.row")) [...tr.children].forEach((td, i) => td.setAttribute("data-l", heads[i] || ""));
   }
 
   // ---------- extracted values ----------
@@ -193,7 +200,7 @@
           if (crit.childNodes.length) rec.append(crit);
           const dl = el("dl", { class: "fields" });
           for (const [k, label] of [["architecture", "Architecture"], ["pretraining_objective", "Pretraining objective"], ["downstream_tasks", "Downstream tasks"],
-                                    ["code_url", "Code"], ["weights_statement", "Weights"], ["notes", "Notes"]])
+                                    ["code_url", "Code"], ["weights_statement", "Weights"], ["notes", "Extraction notes"]])
             if (r[k]) dl.append(el("dt", { text: label }), el("dd", null, linkify(r[k])));
           if (dl.childNodes.length) rec.append(dl);
           box.append(rec);
@@ -212,9 +219,22 @@
       }
       return box;
     }
+    const AVAIL_RANK = ["public", "on_request", "restricted", "none_stated", "not_reported", "not_accessible"];
+    const rank = (k, f) => {
+      if (k === "family_classification") { const i = classOrder.indexOf(f[k]); return i < 0 ? 99 : i; }
+      if (k === "code" || k === "weights") { const i = AVAIL_RANK.indexOf(f[k]); return i < 0 ? 50 : i; }
+      return null;
+    };
+    function compare(a, b, k) {
+      const ra = rank(k, a), rb = rank(k, b);
+      if (ra !== null) return ra - rb;
+      const va = (a[k] || "").replace(/^["'~≈]+/, ""), vb = (b[k] || "").replace(/^["'~≈]+/, "");
+      return va.localeCompare(vb, undefined, { numeric: true, sensitivity: "base" });
+    }
     function render() {
       const rows = filtered(), k = state.sort;
-      rows.sort((a, b) => ((a[k] || "").localeCompare(b[k] || "", undefined, { numeric: true }) * state.dir) || a.model_names.localeCompare(b.model_names));
+      // Blank values go last in both directions; ties fall back to the model name.
+      rows.sort((a, b) => ((!a[k]) - (!b[k])) || (compare(a, b, k) * state.dir) || a.model_names.localeCompare(b.model_names));
       const shown = state.all ? rows : rows.slice(0, PAGE);
       const body = $("fam-body"); body.textContent = "";
       for (const f of shown) {
@@ -235,6 +255,7 @@
         body.append(tr);
         if (open) body.append(el("tr", { class: "detail" }, el("td", { colspan: "8" }, detail(f))));
       }
+      labelCells($("fam-table"));
       $("fam-empty").hidden = rows.length > 0;
       $("count-line").textContent = `Showing ${shown.length} of ${rows.length} matching families (${fams.length} in total)`;
       $("more").hidden = shown.length >= rows.length;
@@ -295,13 +316,13 @@
     const skipped = [];
     for (const c of classOrder) for (const what of ["code", "weights"]) {
       const fs = fams.filter(f => f.family_classification === c && f[what]);
-      if (!fs.length) { if (what === "code") skipped.push(DATA.classes[c] || c); continue; }
+      if (fs.length < 0.5 * (byClass[c] || 0) || !fs.length) { if (what === "code") skipped.push(DATA.classes[c] || c); continue; }
       const n = fs.filter(f => f[what] === "public").length;
       $("ready-bars").append(el("span", { text: `${DATA.classes[c] || c}: ${what}` }),
         el("div", { class: "bar", role: "img", "aria-label": `${n} of ${fs.length}` }, el("i", { style: `width:${(100 * n / fs.length).toFixed(2)}%;background:var(--core-c)` })),
         el("span", { class: "n", text: `${n}/${fs.length}` }));
     }
-    if (skipped.length) $("ready-note").textContent = "Denominators are families for which the item was extracted (not extracted for: " + skipped.join(", ") + "). ";
+    if (skipped.length) $("ready-note").textContent = "Code and weights were extracted in detail for core and adjacent families; other classifications are not shown (" + skipped.join(", ") + "). ";
 
     const RL = { H01: "Code", H02: "Weights", H03: "Licence", H06: "Weights host", D03: "Preprocessing needed for new data", D05: "Input requirements", D06: "Data already preprocessed by provider" };
     const FIELDS = Object.keys(RL).filter(id => DATA.extraction.some(x => x[C.field_id] === id));
@@ -330,6 +351,7 @@
         tr.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
         body.append(tr);
       }
+      labelCells($("ready-table"));
       $("r-count").textContent = `Showing ${shown.length} of ${match.length} families with full-text extraction`;
       $("r-more").hidden = shown.length >= match.length;
     }
