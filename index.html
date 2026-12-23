@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model tracker · Foundation Models for Brain MRI</title>
+<meta name="description" content="Model tracker for foundation models for brain MRI: model families, classification under operational criteria, pretraining data, and code, weights and preprocessing needed for reuse.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="tracker">
+<header class="site">
+  <div class="inner">
+    <h1>Foundation Models for Brain MRI: Model Tracker</h1>
+    <p>A companion resource to our review of foundation models (FMs) for MRI, with the main emphasis on brain MRI.
+       It lists model families, how each one meets the review's operational FM criteria, what data it was pretrained on,
+       and what is needed to reuse it. Every value links back to its source.</p>
+    <p class="companion" id="companion" hidden></p>
+  </div>
+  <nav class="site-nav" aria-label="Pages">
+    <a href="index.html" class="active" aria-current="page">Model tracker</a>
+    <a href="readiness.html">Reuse readiness</a>
+    <a href="methods.html">Methods &amp; definitions</a>
+  </nav>
+</header>
+
+<div class="meta-bar">
+  <span><strong>Last updated:</strong> <span id="m-built">–</span></span>
+  <span><strong>Model families:</strong> <span id="m-fam">–</span></span>
+  <span><strong>Records:</strong> <span id="m-rec">–</span></span>
+  <span><strong>Extracted values:</strong> <span id="m-ext">–</span></span>
+  <span><strong>Human-verified:</strong> <span id="m-ver">–</span></span>
+</div>
+
+<main>
+  <div class="notice"><strong>Draft resource.</strong> Entries were extracted with AI assistance and are being verified by the authors;
+    values not yet checked by a person are marked as such. FM classifications apply the review's draft criteria and are provisional.
+    Performance metrics are deliberately not shown: papers use different datasets, splits and metrics, so they are not comparable.</div>
+
+  <div class="stats" id="stats"></div>
+
+  <section class="card" aria-labelledby="t-table">
+    <h2 id="t-table">Model families</h2>
+    <p class="lead">One row per model family (a model and its preprint, conference and journal versions). Click a row for its records,
+      the evidence for each criterion (C1–C4) and every extracted value with its source.</p>
+    <div class="controls">
+      <input type="search" id="q" placeholder="Search model, author, dataset, task, architecture…" aria-label="Search model families">
+      <select id="f-class" aria-label="Classification"><option value="">All classifications</option></select>
+      <select id="f-scope" aria-label="Scope"><option value="">Any scope</option></select>
+      <select id="f-code" aria-label="Code and weights">
+        <option value="">Any code / weights</option>
+        <option value="code">Code public</option>
+        <option value="weights">Weights public</option>
+        <option value="both">Code and weights public</option>
+      </select>
+      <select id="f-cons" aria-label="Depth of reading"><option value="">Any depth of reading</option></select>
+    </div>
+    <div class="chips" id="cat-chips" role="group" aria-label="Category"></div>
+    <div class="count-line"><span id="count-line"></span><button class="btn" id="more" hidden>Show all</button>
+      <button class="btn" id="reset">Reset filters</button><button class="btn" id="csv">Download table (CSV)</button></div>
+    <div class="table-wrap">
+      <table class="wide" id="fam-table">
+        <thead><tr>
+          <th data-key="first_year">Year</th>
+          <th data-key="model_names">Model family</th>
+          <th data-key="category">Category</th>
+          <th data-key="family_classification">Classification</th>
+          <th data-key="brain_scope">Scope · MRI · population</th>
+          <th data-key="pretraining_data">Pretraining data (as reported)</th>
+          <th data-key="code">Code</th>
+          <th data-key="weights">Weights</th>
+        </tr></thead>
+        <tbody id="fam-body"></tbody>
+      </table>
+      <div class="no-results" id="fam-empty" hidden>No model families match these filters.</div>
+    </div>
+  </section>
+
+  <div class="grid2">
+    <section class="card" aria-labelledby="t-cat">
+      <h2 id="t-cat">By category</h2>
+      <div class="legend" id="legend1"></div>
+      <div class="bars" id="cat-bars"></div>
+    </section>
+    <section class="card" aria-labelledby="t-year">
+      <h2 id="t-year">By year of first public record</h2>
+      <div class="legend" id="legend2"></div>
+      <div class="bars short" id="year-bars"></div>
+      <p class="small">Counts of families in this resource, not an estimate of the size of the field. The year is that of the earliest
+        record found (preprint or publication). A year later than the current one is the publisher's issue year.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="site">
+  <p>This page is a research resource maintained by the authors of the accompanying review. It is generated from the review's extraction tables
+     by <code>scripts/build_site.py</code>; nothing is typed into the page by hand. See <a href="methods.html">Methods &amp; definitions</a>.</p>
+  <p>Technical performance is not clinical utility. Inclusion here is not an endorsement of any model.</p>
+</footer>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methods & definitions · Foundation Models for Brain MRI</title>
+<meta name="description" content="Model tracker for foundation models for brain MRI: model families, classification under operational criteria, pretraining data, and code, weights and preprocessing needed for reuse.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="methods">
+<header class="site">
+  <div class="inner">
+    <h1>Foundation Models for Brain MRI: Model Tracker</h1>
+    <p>A companion resource to our review of foundation models (FMs) for MRI, with the main emphasis on brain MRI.
+       It lists model families, how each one meets the review's operational FM criteria, what data it was pretrained on,
+       and what is needed to reuse it. Every value links back to its source.</p>
+    <p class="companion" id="companion" hidden></p>
+  </div>
+  <nav class="site-nav" aria-label="Pages">
+    <a href="index.html">Model tracker</a>
+    <a href="readiness.html">Reuse readiness</a>
+    <a href="methods.html" class="active" aria-current="page">Methods &amp; definitions</a>
+  </nav>
+</header>
+
+<div class="meta-bar">
+  <span><strong>Last updated:</strong> <span id="m-built">–</span></span>
+  <span><strong>Model families:</strong> <span id="m-fam">–</span></span>
+  <span><strong>Records:</strong> <span id="m-rec">–</span></span>
+  <span><strong>Extracted values:</strong> <span id="m-ext">–</span></span>
+  <span><strong>Human-verified:</strong> <span id="m-ver">–</span></span>
+</div>
+
+<main>
+  <div class="notice"><strong>Draft resource.</strong> Entries were extracted with AI assistance and are being verified by the authors;
+    values not yet checked by a person are marked as such. FM classifications apply the review's draft criteria and are provisional.
+    Performance metrics are deliberately not shown: papers use different datasets, splits and metrics, so they are not comparable.</div>
+
+  <section class="card">
+    <h2>About this resource</h2>
+    <p>This tracker accompanies a structured review of foundation models for brain MRI. It extends the review's supplementary tables:
+       where the paper summarises, the tracker shows every model family with the evidence behind its classification and the details
+       needed to reuse it. It is updated by the authors as the review's extraction tables change.</p>
+    <p id="cite-line"></p>
+  </section>
+
+  <section class="card">
+    <h2>How the data were collected</h2>
+    <ul>
+      <li>Records first made public from 1 January 2022 to 22 December 2026 were identified by searches of PubMed, arXiv, bioRxiv and
+          medRxiv (via Europe PMC) and conference proceedings (via Crossref), complemented by forward and backward citation tracing
+          and a model-hub search. All searches were run on 22 December 2026 and are logged with the review.</li>
+      <li>Screening, full-text assessment and extraction were done by AI agents under written rules, with AI-based agreement, recall
+          and verification checks. A human audit of a stratified sample by the authors is under way; until then no value is human-verified.</li>
+      <li>Each record was assessed against the four criteria below, from the full text where it could be obtained and otherwise from the
+          abstract (see "Depth of reading"). Agents read the abstract and keyword-centred excerpts of the full text.</li>
+      <li>Records describing the same model (preprint, conference and journal versions, or new versions) are grouped into one family.</li>
+      <li>Extracted values are stored in long format, one value per row, each with its status code, source and locator
+          (section or table).</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Operational definition of a foundation model</h2>
+    <ul>
+      <li><strong>C1</strong> A separate pretraining stage that learns transferable representations.</li>
+      <li><strong>C2</strong> Brain MRI in the pretraining data.</li>
+      <li><strong>C3</strong> Breadth of pretraining data: two or more independent datasets, or multi-site data.</li>
+      <li><strong>C4</strong> Transfer: two or more downstream tasks, or one task on datasets not used for pretraining.</li>
+    </ul>
+    <h3>Classifications</h3>
+    <ul>
+      <li><span class="badge k-core">Core FM</span> meets C1–C4 on the consulted material.</li>
+      <li><span class="badge k-adj">Adjacent (FM-02)</span> large-scale supervised brain MRI tools without a separate pretraining stage
+          (for example, segmentation and parcellation tools trained on many datasets). They are kept as a separate stratum because they
+          are widely reused, but they are not counted as FMs.</li>
+      <li><span class="badge k-bord">Borderline B1–B5</span> B1 general FM used on brain MRI without MRI pretraining; B2 self-described FM that
+          fails C3 or C4; B3 large supervised model without a separate pretraining stage; B4 vision-language model with a
+          brain-MRI-pretrained image encoder; B5 pretrained on brain MRI but evaluated only on other data, or the reverse.</li>
+      <li><span class="badge k-bench">Benchmark / dataset</span> benchmarks, challenges and datasets built for FMs.</li>
+    </ul>
+    <h3>Categories</h3>
+    <ul id="cat-list"></ul>
+  </section>
+
+  <section class="card">
+    <h2>Reading the values</h2>
+    <ul>
+      <li><strong>Status codes</strong>: <code>reported</code>; <code>inferred</code> (with its basis); <code>not reported</code> (in the consulted
+          material: this does not mean it was not done); <code>not accessible</code>; <code>not applicable</code>; <code>unclear</code>.</li>
+      <li><strong>Units</strong> are kept as reported (participants, sessions, scans, slices, patches) and never converted.</li>
+      <li><strong>Pretraining, adaptation, validation and testing</strong> are kept apart; "external test" uses the authors' own definition.</li>
+      <li><strong>Preprocessing</strong> is recorded only as reported, never filled in from a tool's defaults.</li>
+      <li><strong>No metrics</strong> are shown, because results from different papers do not share a benchmark.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>This build</h2>
+    <p>Generated on <span id="b-built"></span> from <span id="m-src"></span>.</p>
+    <p>To suggest a model or a correction, contact the authors of the review.</p>
+  </section>
+</main>
+
+<footer class="site">
+  <p>This page is a research resource maintained by the authors of the accompanying review. It is generated from the review's extraction tables
+     by <code>scripts/build_site.py</code>; nothing is typed into the page by hand. See <a href="methods.html">Methods &amp; definitions</a>.</p>
+  <p>Technical performance is not clinical utility. Inclusion here is not an endorsement of any model.</p>
+</footer>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
